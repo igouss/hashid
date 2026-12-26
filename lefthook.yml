@@ -1,0 +1,17 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: clippy
+      run: cargo clippy --workspace --all-targets -- -D warnings
+    - name: arch-check
+      run: arch-check check .
+
+pre-push:
+  piped: true
+  jobs:
+    - name: clippy
+      run: cargo clippy --workspace --all-targets -- -D warnings
+    - name: arch-check
+      run: arch-check check .
+    - name: test
+      run: cargo test --workspace
