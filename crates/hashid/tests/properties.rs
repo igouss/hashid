@@ -162,7 +162,7 @@ proptest! {
     #[test]
     fn a_normalized_slug_is_always_id_safe(raw in "\\PC{0,200}") {
         let Some(slug) = Slug::normalize(&raw) else {
-            return Ok(());  // Nothing usable survived; the caller falls back.
+            return Ok(());
         };
         let text: &str = slug.as_str();
 
@@ -189,7 +189,7 @@ proptest! {
         budget in 0_usize..60,
     ) {
         let Some(slug) = Slug::normalize(&raw) else {
-            return Ok(());  // Nothing usable survived.
+            return Ok(());
         };
 
         match slug.truncated_to(budget) {
@@ -217,11 +217,11 @@ proptest! {
     ) {
         let prefix: Prefix = Prefix::parse(&prefix).unwrap();
         let Some(slug) = Slug::normalize(&slug) else {
-            return Ok(());  // Nothing usable survived.
+            return Ok(());
         };
 
         let Some(joined) = prefix.joined_with(&slug) else {
-            return Ok(());  // No room; the caller falls back to a hash-only id.
+            return Ok(());
         };
 
         prop_assert!(
@@ -243,7 +243,7 @@ proptest! {
     #[test]
     fn a_normalized_prefix_always_parses_strictly(raw in "\\PC{0,120}") {
         let Ok(normalized) = Prefix::normalize(&raw) else {
-            return Ok(());  // Nothing usable survived.
+            return Ok(());
         };
         let reparsed = Prefix::parse(normalized.as_str());
 

@@ -38,10 +38,6 @@ fn hash_length(value: usize) -> HashLength {
     HashLength::new(value).expect("scenario hash lengths are within the grammar")
 }
 
-// ---------------------------------------------------------------------------
-// A registry that can also be saturated, or broken.
-// ---------------------------------------------------------------------------
-
 /// The store under a scenario.
 ///
 /// `Saturated` and `Broken` are the two shapes a `HashSet` cannot express, and
@@ -97,10 +93,6 @@ impl Store {
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// World
-// ---------------------------------------------------------------------------
 
 /// One scenario's state.
 #[derive(Debug, World)]
@@ -170,10 +162,6 @@ impl IdWorld {
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// Given: the world
-// ---------------------------------------------------------------------------
 
 #[given(expr = "the clock reads {string}")]
 fn clock_reads(world: &mut IdWorld, instant: String) {
@@ -249,7 +237,6 @@ fn registry_holds_candidate(world: &mut IdWorld, title: String, nonce: u32) {
 #[given(expr = "the registry already holds every {int}-character candidate for {string}")]
 fn registry_holds_every_candidate(world: &mut IdWorld, length: usize, title: String) {
     let length: HashLength = hash_length(length);
-    // The generator tries nonces 0..10 at each length before widening.
     let taken: Vec<Id> = (0..10)
         .map(|nonce: u32| {
             world
@@ -279,8 +266,6 @@ fn registry_holds_every_slugged_candidate(
     slug: String,
 ) {
     let length: HashLength = hash_length(length);
-    // Mirror what `mint_with_slug` would try: the same hashes, but under the
-    // slugged prefix. A registry full of these forces the slug ladder to climb.
     let slugged: Prefix = world
         .generator
         .config()
@@ -301,10 +286,6 @@ fn registry_holds_every_slugged_candidate(
 fn the_id(world: &mut IdWorld, raw: String) {
     world.parsed = Some(Id::parse(&raw).expect("scenario id is well formed"));
 }
-
-// ---------------------------------------------------------------------------
-// When: minting
-// ---------------------------------------------------------------------------
 
 #[when(expr = "I mint an id for {string}")]
 fn mint(world: &mut IdWorld, title: String) {
@@ -351,10 +332,6 @@ fn mint_with_long_slug(world: &mut IdWorld, title: String, letters: usize) {
         .mint_with_slug(&world.request(&title), &slug, |id: &Id| world.store.taken(id));
     world.record(outcome);
 }
-
-// ---------------------------------------------------------------------------
-// When: parsing, prefixes, resolution
-// ---------------------------------------------------------------------------
 
 #[when(expr = "I parse {string}")]
 fn parse(world: &mut IdWorld, raw: String) {
@@ -420,10 +397,6 @@ fn configure_collision_prob(world: &mut IdWorld, value: f64) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Then: minting outcomes
-// ---------------------------------------------------------------------------
-
 #[then(expr = "minting succeeds")]
 fn minting_succeeds(world: &mut IdWorld) {
     assert!(
@@ -471,10 +444,6 @@ fn two_ids_identical(world: &mut IdWorld) {
 fn two_ids_differ(world: &mut IdWorld) {
     assert_ne!(world.minted, world.second);
 }
-
-// ---------------------------------------------------------------------------
-// Then: id shape
-// ---------------------------------------------------------------------------
 
 #[then(expr = "the id has prefix {string}")]
 fn id_has_prefix(world: &mut IdWorld, expected: String) {
@@ -557,10 +526,6 @@ fn slug_portion(world: &IdWorld) -> String {
         .to_owned()
 }
 
-// ---------------------------------------------------------------------------
-// Then: hierarchy
-// ---------------------------------------------------------------------------
-
 #[then(expr = "the id has depth {int}")]
 fn id_depth(world: &mut IdWorld, expected: usize) {
     assert_eq!(world.subject().depth(), expected);
@@ -588,10 +553,6 @@ fn id_is_not_descendant(world: &mut IdWorld, ancestor: String) {
     let ancestor: Id = Id::parse(&ancestor).expect("scenario ancestor is well formed");
     assert!(!world.subject().is_descendant_of(&ancestor));
 }
-
-// ---------------------------------------------------------------------------
-// Then: parsing
-// ---------------------------------------------------------------------------
 
 #[then(expr = "parsing succeeds")]
 fn parsing_succeeds(world: &mut IdWorld) {
@@ -645,10 +606,6 @@ fn assert_malformed(world: &IdWorld, expected: MalformedReason) {
     assert!(world.parsed.is_none(), "a malformed id parsed anyway");
 }
 
-// ---------------------------------------------------------------------------
-// Then: prefixes
-// ---------------------------------------------------------------------------
-
 #[then(expr = "the prefix normalizes to {string}")]
 fn prefix_normalizes_to(world: &mut IdWorld, expected: String) {
     assert_eq!(prefix_of(world).as_str(), expected);
@@ -697,10 +654,6 @@ fn prefix_requirement_not_met(world: &mut IdWorld) {
 fn prefix_of(world: &IdWorld) -> &Prefix {
     world.prefix.as_ref().expect("scenario produced no prefix")
 }
-
-// ---------------------------------------------------------------------------
-// Then: validity and configuration
-// ---------------------------------------------------------------------------
 
 #[then(expr = "it is reported valid")]
 fn reported_valid(world: &mut IdWorld) {
@@ -751,10 +704,6 @@ fn failure_reports_attempts(world: &mut IdWorld, expected: u32) {
         other => panic!("expected Exhausted, got {other:?}"),
     }
 }
-
-// ---------------------------------------------------------------------------
-// Runner
-// ---------------------------------------------------------------------------
 
 #[tokio::test]
 async fn executable_specs() {

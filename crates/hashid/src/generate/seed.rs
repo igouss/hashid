@@ -34,8 +34,6 @@ pub fn seed(request: &Request<'_>, nonce: u32) -> String {
 
 /// Append one `<byte-len>:<value>` field to `out`.
 fn push_field(out: &mut String, value: &str) {
-    // Writing to a String is infallible; the Result exists only to satisfy the
-    // fmt::Write signature.
     let _ = write!(out, "{}:", value.len());
     out.push_str(value);
 }

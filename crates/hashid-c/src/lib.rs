@@ -48,8 +48,6 @@
 //! `hashid-ffi` instead, which is built on `UniFFI`. For a language with neither,
 //! `spec/` specifies the format completely and ships conformance vectors.
 
-// Every name here is spelled the way C spells it, so that the header and the
-// implementation can be read side by side.
 #![allow(non_camel_case_types)]
 
 mod api;

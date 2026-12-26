@@ -24,7 +24,7 @@ cargo run -q --bin uniffi-bindgen -- generate \
 
 cp target/debug/libhashid_ffi.so "$WORK/"
 cp bindings/python/test_hashid.py bindings/python/test_conformance.py "$WORK/"
-cp spec/vectors.json "$WORK/"
+cp fixtures/vectors.json "$WORK/"
 
 echo "==> running the smoke test"
 (cd "$WORK" && python3 test_hashid.py)
@@ -32,5 +32,5 @@ echo "==> running the smoke test"
 # The vector file exists to prove two implementations agree. Running it only
 # against the Rust core would leave the boundary — where a drifting
 # re-implementation actually lives — ungated.
-echo "==> running spec/vectors.json through the bindings"
+echo "==> running fixtures/vectors.json through the bindings"
 (cd "$WORK" && python3 test_conformance.py)

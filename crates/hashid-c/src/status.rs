@@ -86,8 +86,6 @@ pub(crate) use tri;
 pub(crate) fn fail(status: hashid_status, message: impl Into<String>) -> hashid_status {
     set_reason(0);
     let message: String = message.into();
-    // A NUL inside the message would truncate it; replace rather than lose the
-    // tail, since this string exists only to be read by a human.
     let sanitized: String = message.replace('\0', "\u{fffd}");
     let encoded: Option<CString> = CString::new(sanitized).ok();
     LAST_ERROR.with(|slot: &RefCell<Option<CString>>| {
@@ -117,8 +115,6 @@ fn status_for(err: &IdError) -> hashid_status {
         IdError::Exhausted { .. } => hashid_status::HASHID_ERR_EXHAUSTED,
         IdError::Store(_) => hashid_status::HASHID_ERR_STORE,
         IdError::TimestampOutOfRange { .. } => hashid_status::HASHID_ERR_OUT_OF_RANGE,
-        // `IdError` is `#[non_exhaustive]`: a variant added upstream lands here
-        // rather than breaking the build, and still reports its own message.
         _ => hashid_status::HASHID_ERR_UNKNOWN,
     }
 }

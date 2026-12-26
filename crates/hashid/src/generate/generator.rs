@@ -186,8 +186,6 @@ impl Minter {
             if length < self.config.max_hash_length() {
                 length = length.wider();
             } else {
-                // The slugged namespace is saturated. Drop the slug rather
-                // than grow the prefix past what the grammar allows.
                 return self.mint(request, &mut taken);
             }
         }
@@ -218,8 +216,6 @@ impl Minter {
             nonce += 1;
 
             if nonce > DESPERATE_NONCE {
-                // Splice the nonce into the hash itself for extra room. Decimal
-                // digits are valid base36, so the result still parses.
                 let widened: Base36Hash = Base36Hash::parse(&format!("{hash}{nonce}"))?;
                 let candidate: Id = Id::root(prefix.clone(), widened);
                 attempts += 1;

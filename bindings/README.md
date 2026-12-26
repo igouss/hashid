@@ -12,7 +12,7 @@ exceptions. Anything awkward about the generated API shows up here first.
 
 ```text
 python/test_hashid.py       25 tests, written the way a user writes them
-python/test_conformance.py  spec/vectors.json, run through the bindings
+python/test_conformance.py  fixtures/vectors.json, run through the bindings
 ```
 
 Both are run by `tools/check-python-bindings.sh`.

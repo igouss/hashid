@@ -1,4 +1,4 @@
-//! Runs [`spec/vectors.json`](../../../spec/vectors.json) against this
+//! Runs [`fixtures/vectors.json`](../../../fixtures/vectors.json) against this
 //! implementation.
 //!
 //! # Which way the trust runs
@@ -43,7 +43,7 @@ use serde_json::{Map, Value};
 pub use runner::{evaluate, Failure};
 
 /// The checked-in vector file, compiled in so the tests cannot drift from it.
-const VECTORS: &str = include_str!("../../../spec/vectors.json");
+const VECTORS: &str = include_str!("../../../fixtures/vectors.json");
 
 /// One vector: identifiers, inputs, and an expectation, as written.
 pub type Vector = Map<String, Value>;
@@ -69,7 +69,7 @@ pub struct Suite {
 static SUITE: LazyLock<Suite> = LazyLock::new(|| {
     match serde_json::from_str::<Suite>(VECTORS) {
         Ok(suite) => suite,
-        Err(err) => panic!("spec/vectors.json does not parse: {err}"),
+        Err(err) => panic!("fixtures/vectors.json does not parse: {err}"),
     }
 });
 

@@ -177,7 +177,7 @@ data.
   refactor that quietly changed the seed encoding or the digest truncation would
   keep every behavioural test green while silently orphaning every ID ever
   minted. These catch that.
-- **[`spec/vectors.json`](../../spec/vectors.json)** — 193 language-independent
+- **[`fixtures/vectors.json`](../../fixtures/vectors.json)** — 193 language-independent
   vectors, run by `cargo test -p hashid-conformance`. Unlike the golden file
   above, these are hand-authored from the specification rather than captured
   from a run, so they can disagree with the implementation — and did, twice, the

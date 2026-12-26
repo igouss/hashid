@@ -10,7 +10,7 @@ Three routes. Pick by what your language can already do.
 | Anything with an FFI but no UniFFI backend (Node, PHP, Perl, Lua, R, Julia…) | **B — the C ABI**, through your FFI layer | a day |
 | Pure JavaScript/TypeScript, or any runtime where a native library is unwelcome | **C — reimplement** | a day, and the vectors tell you when you are done |
 
-Whichever route you take, [`vectors.json`](vectors.json) is how you find out
+Whichever route you take, [`vectors.json`](../fixtures/vectors.json) is how you find out
 whether it works. Route C *needs* it; routes A and B should still run it,
 because a binding that marshals a string wrongly fails exactly one vector and
 otherwise looks fine.
@@ -252,7 +252,7 @@ held in memory is enough to run the vectors with.
 compare. In JavaScript:
 
 ```js
-const suite = JSON.parse(await fs.readFile("spec/vectors.json", "utf8"));
+const suite = JSON.parse(await fs.readFile("fixtures/vectors.json", "utf8"));
 
 for (const v of suite.groups.digest) {
   if (v.error) {

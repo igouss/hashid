@@ -4,7 +4,7 @@
 do to mint, parse, and resolve `hashid` identifiers that interoperate with every
 other implementation.
 
-This document is paired with [`vectors.json`](vectors.json), a machine-readable
+This document is paired with [`vectors.json`](../fixtures/vectors.json), a machine-readable
 conformance suite. The prose states each rule; the vectors check it. Where the
 two disagree, that is a defect in this repository and not a licence to choose —
 please report it.
@@ -471,7 +471,7 @@ a caller highlight one field in a form instead of rejecting the whole input.
 
 ## 16. Conformance vectors
 
-[`vectors.json`](vectors.json) is the machine-checkable half of this document.
+[`vectors.json`](../fixtures/vectors.json) is the machine-checkable half of this document.
 Its shape:
 
 ```jsonc

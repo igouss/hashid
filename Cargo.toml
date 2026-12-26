@@ -5,7 +5,7 @@
 #   crates/hashid-c            hand-written C ABI adapter -> C, and everything
 #                              that speaks C (JNA, ctypes, cgo, N-API, P/Invoke).
 #   crates/hashid-resolve      fragment -> id, for a CLI. Depends on the core.
-#   crates/hashid-conformance  emits and checks `spec/vectors.json`.
+#   crates/hashid-conformance  emits and checks `fixtures/vectors.json`.
 #
 # The adapters depend on the core. Nothing depends on an adapter. That direction
 # is enforced here, in the crate graph, rather than hoped for in review.

@@ -39,8 +39,6 @@ pub struct hashid_id {
 /// Fails only if `value` contains an interior NUL, which nothing this library
 /// produces ever does.
 pub(crate) fn alloc_string(value: impl Into<Vec<u8>>) -> Result<*mut c_char, hashid_status> {
-    // `impl Into<Vec<u8>>` rather than `&str`: an owned `String` moves straight
-    // into the `CString` instead of being copied into a fresh allocation.
     CString::new(value).map(CString::into_raw).map_err(|_| {
         fail(
             hashid_status::HASHID_ERR_INVALID_UTF8,
@@ -67,8 +65,6 @@ fn free_string(value: *mut c_char) {
     if value.is_null() {
         return;
     }
-    // SAFETY: the caller contract is that `value` came from `alloc_string`,
-    // which produced it with `CString::into_raw`.
     drop(unsafe { CString::from_raw(value) });
 }
 
@@ -98,14 +94,11 @@ pub unsafe extern "C" fn hashid_id_free(id: *mut hashid_id) {
     if id.is_null() {
         return;
     }
-    // SAFETY: the caller contract is that `id` points at a valid, initialized
-    // `hashid_id`.
     let id: &mut hashid_id = unsafe { &mut *id };
     free_string(id.text);
     free_string(id.prefix);
     free_string(id.hash);
     if !id.child_path.is_null() && id.child_path_len > 0 {
-        // SAFETY: `child_path`/`child_path_len` came from `alloc_u32_array`.
         drop(unsafe {
             Box::from_raw(std::ptr::slice_from_raw_parts_mut(
                 id.child_path,

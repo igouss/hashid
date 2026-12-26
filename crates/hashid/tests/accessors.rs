@@ -20,10 +20,6 @@ use hashid::{
     MAX_PREFIX_LEN,
 };
 
-// ---------------------------------------------------------------------------
-// StoreError
-// ---------------------------------------------------------------------------
-
 #[test]
 fn a_store_error_carries_its_message_and_no_source() {
     let err: StoreError = StoreError::new("store offline");
@@ -46,10 +42,6 @@ fn a_store_error_preserves_the_underlying_cause() {
         "the cause must survive, or a caller cannot diagnose the failure"
     );
 }
-
-// ---------------------------------------------------------------------------
-// Value-object accessors
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_prefix_exposes_its_text_and_length() {
@@ -94,7 +86,6 @@ fn a_hash_exposes_its_text_and_length() {
 fn a_truncated_slug_drops_the_hyphen_the_cut_exposes() {
     let slug: Slug = Slug::normalize("survey-the-users").unwrap();
 
-    // Cutting at 7 lands on "survey-", whose trailing hyphen must go.
     assert_eq!(slug.truncated_to(7).unwrap().as_str(), "survey");
     assert_eq!(slug.truncated_to(6).unwrap().as_str(), "survey");
     assert_eq!(slug.truncated_to(99).unwrap().as_str(), "survey-the-users");
@@ -128,8 +119,6 @@ fn a_prefix_that_fills_the_budget_leaves_no_room_for_a_slug() {
 
 #[test]
 fn a_prefix_one_short_of_the_budget_leaves_room_for_exactly_nothing() {
-    // MAX - 1 characters of prefix, plus the joining '-', is the whole budget.
-    // There is no room left for even a one-character slug.
     let nearly_full: Prefix = Prefix::parse(&"p".repeat(MAX_PREFIX_LEN - 1)).unwrap();
     let slug: Slug = Slug::normalize("slug").unwrap();
 
@@ -149,13 +138,8 @@ fn a_prefix_two_short_of_the_budget_leaves_room_for_a_single_character() {
     assert!(joined.as_str().ends_with("-s"));
 }
 
-// ---------------------------------------------------------------------------
-// Limits
-// ---------------------------------------------------------------------------
-
 #[test]
 fn the_id_length_ceiling_is_the_sum_of_its_parts() {
-    // prefix + '-' + hash.
     assert_eq!(MAX_ID_LEN, MAX_PREFIX_LEN + 1 + MAX_HASH_LEN);
     assert_eq!(MAX_ID_LEN, 105);
 }
@@ -171,13 +155,8 @@ fn from_nanos_accepts_the_extremes_of_i64() {
     assert_eq!(Request::from_nanos("Ship it", i64::MAX).created_at_nanos(), i64::MAX);
 }
 
-// ---------------------------------------------------------------------------
-// Numbers that cannot be represented are refused, never coerced
-// ---------------------------------------------------------------------------
-
 #[test]
 fn an_instant_outside_the_nanosecond_range_is_refused() {
-    // 2263 is past the last instant `i64` nanoseconds can express.
     let too_late: DateTime<Utc> = "2263-01-01T00:00:00Z".parse().unwrap();
 
     let refused = Request::new("Ship it").at(too_late);
@@ -200,9 +179,6 @@ fn an_instant_before_the_nanosecond_range_is_refused() {
 
 #[test]
 fn a_refused_instant_does_not_reach_the_hash() {
-    // The point of refusing: two different out-of-range instants must not
-    // collapse onto one seed. If `at` coerced to zero they would mint the
-    // same ID, silently, for every record dated outside the range.
     let a: DateTime<Utc> = "2263-01-01T00:00:00Z".parse().unwrap();
     let b: DateTime<Utc> = "2400-01-01T00:00:00Z".parse().unwrap();
 
@@ -212,7 +188,6 @@ fn a_refused_instant_does_not_reach_the_hash() {
 
 #[test]
 fn nanoseconds_cross_verbatim_and_need_no_validation() {
-    // Every i64 is a representable instant, so the boundary form is total.
     let request: Request<'_> = Request::new("Ship it").at_nanos(i64::MIN);
     assert_eq!(request.created_at_nanos(), i64::MIN);
 

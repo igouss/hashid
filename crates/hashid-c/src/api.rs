@@ -43,15 +43,12 @@ pub unsafe extern "C" fn hashid_parse_id(raw: *const c_char, out: *mut hashid_id
                 "`out` must not be NULL",
             );
         }
-        // SAFETY: the caller contract is that `raw` is NUL-terminated.
         let raw: &str = tri!(unsafe { borrow_str(raw, "raw") });
         let id: Id = match core_parse_id(raw) {
             Ok(id) => id,
             Err(err) => return fail_with(&err),
         };
 
-        // Build every field before writing any of it: a partial `hashid_id`
-        // would be one the caller must free and cannot inspect.
         let parts: [&str; 3] = [&id.to_string(), id.prefix().as_str(), id.hash().as_str()];
         let mut allocated: [*mut c_char; 3] = [std::ptr::null_mut(); 3];
         for (slot, text) in allocated.iter_mut().zip(parts) {
@@ -59,7 +56,6 @@ pub unsafe extern "C" fn hashid_parse_id(raw: *const c_char, out: *mut hashid_id
                 Ok(pointer) => *slot = pointer,
                 Err(status) => {
                     for done in allocated {
-                        // SAFETY: each came from `alloc_string` and is unshared.
                         unsafe { crate::hashid_string_free(done) };
                     }
                     return status;
@@ -68,7 +64,6 @@ pub unsafe extern "C" fn hashid_parse_id(raw: *const c_char, out: *mut hashid_id
         }
         let (child_path, child_path_len): (*mut u32, usize) = alloc_u32_array(id.child_path());
 
-        // SAFETY: the caller contract is that `out` is writable.
         unsafe {
             out.write(hashid_id {
                 text: allocated[0],
@@ -93,7 +88,6 @@ pub unsafe extern "C" fn hashid_parse_id(raw: *const c_char, out: *mut hashid_id
 #[no_mangle]
 pub unsafe extern "C" fn hashid_is_valid_id(raw: *const c_char) -> bool {
     guard(|| {
-        // SAFETY: the caller contract is that `raw` is NULL or NUL-terminated.
         match unsafe { borrow_str(raw, "raw") } {
             Ok(raw) if core_is_valid_id(raw) => succeed(),
             Ok(_) | Err(_) => hashid_status::HASHID_ERR_MALFORMED,
@@ -129,14 +123,12 @@ pub unsafe extern "C" fn hashid_normalize_prefix(
                 "`out` must not be NULL",
             );
         }
-        // SAFETY: the caller contract is that `raw` is NUL-terminated.
         let raw: &str = tri!(unsafe { borrow_str(raw, "raw") });
         let prefix: Prefix = match Prefix::normalize(raw) {
             Ok(prefix) => prefix,
             Err(err) => return fail_with(&err),
         };
         let allocated: *mut c_char = tri!(alloc_string(prefix.as_str()));
-        // SAFETY: the caller contract is that `out` is writable.
         unsafe { out.write(allocated) };
         succeed()
     })

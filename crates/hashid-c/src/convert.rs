@@ -90,7 +90,6 @@ pub(crate) unsafe fn borrow_str<'a>(
             format!("`{name}` must not be NULL"),
         ));
     }
-    // SAFETY: delegated to this function's own contract.
     unsafe { CStr::from_ptr(pointer) }.to_str().map_err(|_| {
         fail(
             hashid_status::HASHID_ERR_INVALID_UTF8,
@@ -111,7 +110,6 @@ pub(crate) unsafe fn borrow_optional_str<'a>(
     if pointer.is_null() {
         return Ok(None);
     }
-    // SAFETY: delegated to this function's own contract.
     unsafe { borrow_str(pointer, name) }.map(Some)
 }
 
@@ -130,15 +128,11 @@ pub(crate) unsafe fn borrow_request<'a>(
             "`request` must not be NULL",
         ));
     }
-    // SAFETY: the caller contract is that `request` is valid.
     let request: &hashid_request = unsafe { &*request };
 
-    // SAFETY: the caller contract covers every string in the struct.
     let title: &str = unsafe { borrow_str(request.title, "request.title") }?;
-    // SAFETY: as above.
     let description: Option<&str> =
         unsafe { borrow_optional_str(request.description, "request.description") }?;
-    // SAFETY: as above.
     let creator: Option<&str> = unsafe { borrow_optional_str(request.creator, "request.creator") }?;
 
     let mut core: Request<'a> = Request::from_nanos(title, request.created_at_nanos)
@@ -166,9 +160,7 @@ pub(crate) unsafe fn borrow_config(
             "`config` must not be NULL",
         ));
     }
-    // SAFETY: the caller contract is that `config` is valid.
     let config: &hashid_config = unsafe { &*config };
-    // SAFETY: as above, for its one string.
     let prefix: &str = unsafe { borrow_str(config.prefix, "config.prefix") }?;
 
     let parsed: Prefix = Prefix::parse(prefix).map_err(|err| fail_with(&err))?;

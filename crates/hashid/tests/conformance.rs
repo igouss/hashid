@@ -50,10 +50,6 @@ fn request(title: &str) -> Request<'_> {
         .expect("the frozen instant is representable")
 }
 
-// ---------------------------------------------------------------------------
-// Seed encoding: `<byte-len>:<value>` per field, in a fixed order.
-// ---------------------------------------------------------------------------
-
 #[test]
 fn seed_encodes_all_five_fields_length_prefixed() {
     let req: Request<'_> = request("title").with_description("desc").with_creator("me");
@@ -75,8 +71,6 @@ fn seed_encodes_empty_title() {
 
 #[test]
 fn seed_keeps_field_boundaries_unforgeable() {
-    // The whole reason for length-prefixing: title "a" + description "b" must
-    // not seed the same as title "a|b" with no description.
     let split_fields: String = seed(&request("a").with_description("b"), 0);
     let delimiter_inside_title: String = seed(&request("a|b"), 0);
 
@@ -87,7 +81,6 @@ fn seed_keeps_field_boundaries_unforgeable() {
 
 #[test]
 fn seed_counts_bytes_not_characters() {
-    // "héllo wörld" is 11 chars but 13 bytes; "multi\nline" is 10 bytes.
     let req: Request<'_> = request("héllo wörld")
         .with_description("multi\nline")
         .with_creator("iouri");
@@ -114,14 +107,8 @@ fn seed_handles_the_maximum_nonce() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// Digest: SHA-256 → leading 8 bytes → u64 → base36 → last N characters.
-// ---------------------------------------------------------------------------
-
 #[test]
 fn digest_takes_the_last_n_characters() {
-    // Each shorter length is a suffix of the longer one — that is what
-    // "truncate from the tail" means, and it is load-bearing.
     assert_eq!(digest("test input", len(1)).as_str(), "v");
     assert_eq!(digest("test input", len(3)).as_str(), "44v");
     assert_eq!(digest("test input", len(4)).as_str(), "j44v");
@@ -131,7 +118,6 @@ fn digest_takes_the_last_n_characters() {
 
 #[test]
 fn digest_left_pads_when_the_encoding_is_short() {
-    // A u64 is at most 13 base36 characters, so 20 must be zero-padded.
     assert_eq!(digest("test input", len(20)).as_str(), "00000002ehtwtgwoj44v");
 }
 
@@ -148,10 +134,6 @@ fn digest_hashes_a_single_character() {
     assert_eq!(digest("a", len(8)).as_str(), "vyj5voay");
     assert_eq!(digest("a", len(12)).as_str(), "2wshvyj5voay");
 }
-
-// ---------------------------------------------------------------------------
-// Base36 encoding.
-// ---------------------------------------------------------------------------
 
 #[test]
 fn base36_encodes_zero() {
@@ -176,10 +158,6 @@ fn base36_rolls_over_at_each_digit() {
 fn base36_encodes_the_largest_u64() {
     assert_eq!(base36(u64::MAX), "3w5e11264sgsf");
 }
-
-// ---------------------------------------------------------------------------
-// Whole IDs, end to end.
-// ---------------------------------------------------------------------------
 
 #[test]
 fn mints_the_golden_id_for_a_full_request() {
@@ -226,8 +204,6 @@ fn the_twelve_char_fallback_hash_is_golden() {
 
 #[test]
 fn the_prefix_does_not_perturb_the_hash() {
-    // Same content, different namespace: the hash is identical, and `bd-dtv`
-    // is the 3-char suffix of the 12-char `br-lsdz9lnsvdtv` above.
     assert_eq!(
         generator_for("bd")
             .mint_unchecked(&request("Test Issue"), 0, len(3))
@@ -255,10 +231,6 @@ fn mints_the_golden_id_for_an_empty_title() {
         "br-ody"
     );
 }
-
-// ---------------------------------------------------------------------------
-// Adaptive hash length: the birthday bound, pinned.
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_small_population_gets_the_minimum_hash_length() {

@@ -109,7 +109,7 @@ crates/hashid              minting. The domain: no I/O, no unsafe, three deps.
 crates/hashid-resolve      fragment → id, for a CLI. Depends on the core.
 crates/hashid-ffi          UniFFI adapter → Kotlin, Swift, Python, Ruby, Java.
 crates/hashid-c            C ABI adapter → C, and everything that speaks C.
-crates/hashid-conformance  runs spec/vectors.json against the implementation.
+crates/hashid-conformance  runs fixtures/vectors.json against the implementation.
 spec/                      the language-independent format specification.
 bindings/                  per-language smoke tests.
 tools/                     the verification scripts.
@@ -132,7 +132,7 @@ independently of any implementation: the grammar, the seed encoding byte by
 byte, the digest, the adaptive length, the escalation ladder, resolution, and
 the error taxonomy. Every rule has a stable identifier.
 
-[`spec/vectors.json`](spec/vectors.json) is its machine-checkable half — 193
+[`fixtures/vectors.json`](fixtures/vectors.json) is its machine-checkable half — 193
 vectors in 22 groups, each naming the rules it pins. Vectors come in
 witness/near-miss pairs wherever a rule draws a line, so the boundary is pinned
 and not merely the happy path.

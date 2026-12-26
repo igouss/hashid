@@ -221,10 +221,6 @@ impl From<IdError> for HashidError {
             IdError::Store(inner) => Self::Store {
                 message: inner.message().to_owned(),
             },
-            // `IdError` is `#[non_exhaustive]`: a variant added upstream lands
-            // here rather than breaking the build. Reported as what it is —
-            // unrecognised — rather than folded into `Store`, which would send
-            // a caller to look at their database over someone else's bug.
             other => Self::Unknown {
                 message: other.to_string(),
             },

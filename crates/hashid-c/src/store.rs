@@ -63,8 +63,6 @@ pub(crate) fn ask(
         .map_err(|_| StoreError::new(format!("`{rendered}` contains a NUL byte")))?;
     let mut error: *const c_char = std::ptr::null();
 
-    // SAFETY: both pointers are valid for the duration of the call, and the
-    // caller's contract is that `contains` is callable with `user_data`.
     let answer: i32 = unsafe { contains(user_data, encoded.as_ptr(), &raw mut error) };
     if answer < 0 {
         return Err(StoreError::new(message(error)));
@@ -78,8 +76,6 @@ fn message(error: *const c_char) -> String {
     if error.is_null() {
         return FALLBACK.to_owned();
     }
-    // SAFETY: the callback contract is that `error` is NULL or a valid
-    // NUL-terminated string it keeps alive for the call.
     unsafe { CStr::from_ptr(error) }
         .to_str()
         .map_or_else(|_| FALLBACK.to_owned(), ToOwned::to_owned)

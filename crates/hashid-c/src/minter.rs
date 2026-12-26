@@ -43,13 +43,11 @@ pub unsafe extern "C" fn hashid_minter_new(
                 "`out` must not be NULL",
             );
         }
-        // SAFETY: the caller contract is that `prefix` is NUL-terminated.
         let prefix: &str = tri!(unsafe { borrow_str(prefix, "prefix") });
         let inner: Minter = match Minter::new(prefix) {
             Ok(minter) => minter,
             Err(err) => return fail_with(&err),
         };
-        // SAFETY: the caller contract is that `out` is writable.
         unsafe { out.write(Box::into_raw(Box::new(hashid_minter { inner }))) };
         succeed()
     })
@@ -76,12 +74,10 @@ pub unsafe extern "C" fn hashid_minter_with_config(
                 "`out` must not be NULL",
             );
         }
-        // SAFETY: the caller contract covers `config`.
         let config: IdConfig = tri!(unsafe { borrow_config(config) });
         let built: Box<hashid_minter> = Box::new(hashid_minter {
             inner: Minter::with_config(config),
         });
-        // SAFETY: the caller contract is that `out` is writable.
         unsafe { out.write(Box::into_raw(built)) };
         succeed()
     })
@@ -99,7 +95,6 @@ pub unsafe extern "C" fn hashid_minter_free(minter: *mut hashid_minter) {
     if minter.is_null() {
         return;
     }
-    // SAFETY: the caller contract is that it came from `Box::into_raw`.
     drop(unsafe { Box::from_raw(minter) });
 }
 
@@ -117,7 +112,6 @@ unsafe fn borrow_minter<'a>(
             "`minter` must not be NULL",
         ));
     }
-    // SAFETY: delegated to this function's own contract.
     Ok(unsafe { &*minter })
 }
 
@@ -148,9 +142,7 @@ pub unsafe extern "C" fn hashid_minter_mint_unchecked(
                 "`out` must not be NULL",
             );
         }
-        // SAFETY: the caller contract is that `generator` is live.
         let minter: &hashid_minter = tri!(unsafe { borrow_minter(minter) });
-        // SAFETY: the caller contract covers `request`.
         let request: Request<'_> = tri!(unsafe { borrow_request(request) });
         let hash_length: HashLength =
             match HashLength::new(tri!(narrow(u64::from(hash_length), "hash_length"))) {
@@ -159,7 +151,6 @@ pub unsafe extern "C" fn hashid_minter_mint_unchecked(
             };
         let id: Id = minter.inner.mint_unchecked(&request, nonce, hash_length);
         let allocated: *mut c_char = tri!(alloc_string(id.to_string()));
-        // SAFETY: the caller contract is that `out` is writable.
         unsafe { out.write(allocated) };
         succeed()
     })
@@ -195,9 +186,7 @@ pub unsafe extern "C" fn hashid_minter_mint(
                 "`out` must not be NULL",
             );
         }
-        // SAFETY: the caller contract is that the handle is live.
         let minter: &hashid_minter = tri!(unsafe { borrow_minter(minter) });
-        // SAFETY: the caller contract covers `request`.
         let request: Request<'_> = tri!(unsafe { borrow_request(request) });
 
         let id: Id = match minter.inner.mint(&request, |id: &Id| ask(contains, user_data, id)) {
@@ -205,7 +194,6 @@ pub unsafe extern "C" fn hashid_minter_mint(
             Err(err) => return fail_with(&err),
         };
         let allocated: *mut c_char = tri!(alloc_string(id.to_string()));
-        // SAFETY: the caller contract is that `out` is writable.
         unsafe { out.write(allocated) };
         succeed()
     })
@@ -239,11 +227,8 @@ pub unsafe extern "C" fn hashid_minter_mint_with_slug(
                 "`out` must not be NULL",
             );
         }
-        // SAFETY: the caller contract is that the handle is live.
         let minter: &hashid_minter = tri!(unsafe { borrow_minter(minter) });
-        // SAFETY: the caller contract covers `request` and `slug`.
         let request: Request<'_> = tri!(unsafe { borrow_request(request) });
-        // SAFETY: as above.
         let slug: &str = tri!(unsafe { borrow_str(slug, "slug") });
 
         let id: Id = match minter.inner.mint_with_slug(&request, slug, |id: &Id| ask(contains, user_data, id)) {
@@ -251,7 +236,6 @@ pub unsafe extern "C" fn hashid_minter_mint_with_slug(
             Err(err) => return fail_with(&err),
         };
         let allocated: *mut c_char = tri!(alloc_string(id.to_string()));
-        // SAFETY: the caller contract is that `out` is writable.
         unsafe { out.write(allocated) };
         succeed()
     })

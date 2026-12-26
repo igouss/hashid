@@ -195,13 +195,6 @@ impl Resolver {
             return Ok(None);
         }
 
-        // A `-` means the user pinned a namespace: `br-ab` searches for `ab`,
-        // but only within `br`.
-        //
-        // The degenerate splits need no guard. `-abc` yields the namespace ""
-        // and no `Prefix` can be empty, so the retain below matches nothing;
-        // `abc-` yields an empty fragment, which returns early. Both land on
-        // the same "no match" the unguarded path would have produced.
         let (namespace, fragment): (Option<&str>, &str) = match lowered.rsplit_once('-') {
             Some((prefix, rest)) => (Some(prefix), rest),
             None => (None, lowered),
@@ -210,9 +203,6 @@ impl Resolver {
             return Ok(None);
         }
 
-        // The store narrows; this applies the rule. Over-returning therefore
-        // costs only time, and no adapter can turn an ambiguous match into a
-        // confident wrong one by forgetting the child-path rule.
         let mut matches: Vec<Id> = candidates(fragment)?;
         matches.retain(|id: &Id| matches_fragment(id, fragment));
         if let Some(namespace) = namespace {

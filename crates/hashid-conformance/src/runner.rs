@@ -38,10 +38,6 @@ pub fn render(failures: &[Failure]) -> String {
         .join("\n")
 }
 
-// ---------------------------------------------------------------------------
-// Reading a vector's fields
-// ---------------------------------------------------------------------------
-
 /// A field that is missing or the wrong type is a defect in the vector file,
 /// reported as loudly as a failing expectation.
 type Read<T> = Result<T, String>;
@@ -186,10 +182,6 @@ fn hash_length(vector: &Vector, key: &str) -> Read<Result<HashLength, IdError>> 
     Ok(HashLength::new(number::<usize>(vector, key)?))
 }
 
-// ---------------------------------------------------------------------------
-// The groups
-// ---------------------------------------------------------------------------
-
 /// The name the specification gives a match type.
 fn match_kind(match_type: MatchType) -> &'static str {
     match match_type {
@@ -209,7 +201,7 @@ fn match_kind(match_type: MatchType) -> &'static str {
 /// # Errors
 ///
 /// A field the group needs is missing, the wrong type, or names an unknown
-/// group — all defects in `spec/vectors.json` rather than in the code.
+/// group — all defects in `fixtures/vectors.json` rather than in the code.
 #[allow(
     clippy::too_many_lines,
     reason = "one arm per capability, each a few lines: the length is the \
@@ -381,7 +373,6 @@ fn render_id(vector: &Vector) -> Read<Result<String, IdError>> {
     })())
 }
 
-
 /// The `resolve` group, which lives in `hashid-resolve` rather than the core.
 fn evaluate_resolution(vector: &Vector) -> Read<Result<Value, ResolveError>> {
     let resolver: Resolver = Resolver::with_config(
@@ -394,9 +385,6 @@ fn evaluate_resolution(vector: &Vector) -> Read<Result<Value, ResolveError>> {
     let outcome = if store_fails(vector) {
         resolver.resolve(input, |_: &Id| unavailable(), |_: &str| unavailable())
     } else {
-        // The store answers the widest possible way, applying no filter at
-        // all. `hashid-resolve` applies the fragment rule itself, so this is
-        // legal — and running the vectors through it is what proves it.
         resolver.resolve(
             input,
             |id: &Id| Ok(known.contains(id)),
@@ -423,13 +411,9 @@ pub fn evaluate(group: &str, vector: &Vector) -> Read<Result<Value, VectorError>
     Ok(evaluate_minting(group, vector)?.map_err(VectorError::Id))
 }
 
-// ---------------------------------------------------------------------------
-// Comparing
-// ---------------------------------------------------------------------------
-
 /// A failure from either crate the vectors cover.
 ///
-/// `spec/vectors.json` spans minting and resolution, which now live in
+/// `fixtures/vectors.json` spans minting and resolution, which now live in
 /// `hashid` and `hashid-resolve` respectively. The specification's error
 /// taxonomy did not split with them, so the runner rejoins the two here.
 #[derive(Debug)]
@@ -475,7 +459,6 @@ fn error_code(err: &VectorError) -> &'static str {
         VectorError::Resolve(ResolveError::Ambiguous { .. }) => "Ambiguous",
         VectorError::Resolve(ResolveError::NotFound { .. }) => "NotFound",
         VectorError::Resolve(ResolveError::Malformed(inner)) => error_code(&VectorError::Id(
-            // A resolve-side malformed input is the same failure by another route.
             match inner {
                 IdError::Malformed { id, reason } => IdError::malformed(id, *reason),
                 _ => return "Unknown",
@@ -541,7 +524,7 @@ pub fn check_group(group: &str) -> Vec<Failure> {
     let vectors: &Vec<Vector> = suite()
         .groups
         .get(group)
-        .unwrap_or_else(|| panic!("spec/vectors.json has no group `{group}`"));
+        .unwrap_or_else(|| panic!("fixtures/vectors.json has no group `{group}`"));
     assert!(!vectors.is_empty(), "group `{group}` has no vectors");
 
     vectors

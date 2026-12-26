@@ -101,8 +101,6 @@ impl ResolveWorld {
     }
 }
 
-// --- Given -----------------------------------------------------------------
-
 #[given(expr = "a resolver with default prefix {string}")]
 fn resolver_with_prefix(world: &mut ResolveWorld, prefix: String) {
     world.resolver = Resolver::new(&prefix).expect("scenario prefixes are usable");
@@ -128,8 +126,6 @@ fn registry_broken(world: &mut ResolveWorld) {
     world.store.broken = true;
 }
 
-// --- When ------------------------------------------------------------------
-
 #[when(expr = "I resolve {string}")]
 fn resolve_one(world: &mut ResolveWorld, input: String) {
     world.resolve(&input);
@@ -154,8 +150,6 @@ fn resolve_two(world: &mut ResolveWorld, first: String, second: String) {
         }
     }
 }
-
-// --- Then ------------------------------------------------------------------
 
 #[then("resolution succeeds")]
 fn resolution_succeeds(world: &mut ResolveWorld) {

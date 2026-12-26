@@ -126,8 +126,6 @@ impl Prefix {
             .filter(|word: &&str| !word.is_empty())
             .collect();
 
-        // Every word here is non-empty, so each contributes exactly one
-        // initial: `initials.len() == words.len()`, which is already > 1.
         if words.len() > 1 {
             return Self(
                 words
@@ -161,7 +159,6 @@ impl Prefix {
     /// fall back to a hash-only ID rather than emit an oversized prefix.
     #[must_use]
     pub fn joined_with(&self, slug: &Slug) -> Option<Self> {
-        // One byte of the budget is spent on the `-` joining prefix to slug.
         let budget: usize = MAX_PREFIX_LEN.checked_sub(self.0.len() + 1)?;
         let fitted: Slug = slug.truncated_to(budget)?;
         Some(Self(format!("{}-{}", self.0, fitted.as_str())))

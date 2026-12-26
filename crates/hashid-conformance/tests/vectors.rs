@@ -1,4 +1,4 @@
-//! Every vector in `spec/vectors.json`, run against this implementation.
+//! Every vector in `fixtures/vectors.json`, run against this implementation.
 //!
 //! The file drives the tests, not a list in this file: the run iterates the
 //! groups the suite actually declares, so adding a group to `vectors.json`

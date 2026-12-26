@@ -65,10 +65,6 @@ pub fn base36(mut num: u64) -> String {
     }
     let mut reversed: Vec<char> = Vec::new();
     while num > 0 {
-        // `num % 36` is 0..=35, so this cannot fail on any platform. Said
-        // loudly rather than defaulted: a silent 0 here would emit the wrong
-        // character and mint a wrong ID, which is the one outcome this crate
-        // exists to prevent.
         let index: usize = usize::try_from(num % 36)
             .unwrap_or_else(|_| unreachable!("`num % 36` is always 0..=35"));
         reversed.push(char::from(ALPHABET[index]));
