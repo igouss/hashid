@@ -1,25 +1,13 @@
-# The workspace root. One core library, two boundary adapters, two test tools.
+# The workspace root.
 #
-#   crates/hashid              the domain. No I/O, no unsafe, three dependencies.
-#   crates/hashid-ffi          UniFFI adapter -> Kotlin, Swift, Python, Ruby, Java.
-#   crates/hashid-c            hand-written C ABI adapter -> C, and everything
-#                              that speaks C (JNA, ctypes, cgo, N-API, P/Invoke).
-#   crates/hashid-resolve      fragment -> id, for a CLI. Depends on the core.
-#   crates/hashid-conformance  emits and checks `fixtures/vectors.json`.
-#
-# The adapters depend on the core. Nothing depends on an adapter. That direction
-# is enforced here, in the crate graph, rather than hoped for in review.
+#   crates/hashid  the domain. No I/O, no unsafe, three dependencies.
 #
 # `hashid` ships no store and no port trait: minting asks one question and takes
-# a closure. There is nothing left for a test-double crate to double.
+# a closure.
 [workspace]
 resolver = "2"
 members = [
     "crates/hashid",
-    "crates/hashid-ffi",
-    "crates/hashid-c",
-    "crates/hashid-resolve",
-    "crates/hashid-conformance",
 ]
 
 [workspace.package]
@@ -29,11 +17,6 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/igouss/hashid"
 
 [workspace.dependencies]
-hashid = { path = "crates/hashid", version = "0.1.0" }
-hashid-resolve = { path = "crates/hashid-resolve", version = "0.1.0" }
 chrono = { version = "0.4.43", default-features = false, features = ["std", "clock"] }
 sha2 = "0.11.0"
 thiserror = "2.0.18"
-uniffi = "0.32"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
