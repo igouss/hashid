@@ -44,14 +44,6 @@ minter.mint(&request, |id| db.id_exists(&id.to_string()))?
 There is no trait to implement and no adapter to write, because one question
 does not need an interface.
 
-## From another language
-
-This crate is the Rust core. Bindings for Kotlin, Swift, Python, Ruby and Java
-are generated from [`hashid-ffi`](../hashid-ffi); C and everything that speaks C
-link [`hashid-c`](../hashid-c); and [`spec/`](../../spec) specifies the format
-completely, with conformance vectors, for anything else. The
-[repository README](../../README.md) has the table.
-
 ## Why not a UUID, or a counter?
 
 A UUID is unique and unusable: nobody retypes `f47ac10b-58cc-4372-a567-0e02b2c3d479`
@@ -129,14 +121,6 @@ If the ladder genuinely runs out, minting returns `IdError::Exhausted`. It does
 **not** return an ID it has been told is taken. A duplicate ID is silent data
 corruption; an error is merely loud.
 
-## Resolving what a human typed
-
-Turning a typed fragment like `8cd` back into `myproj-8cda` lives in
-[`hashid-resolve`](../hashid-resolve). It is a different job with a different
-shape: minting asks *is this taken?*, which any store answers with an indexed
-lookup, while resolution needs a search. Keeping them apart means a caller who
-only mints never implements a lookup they will not use.
-
 ## Architecture
 
 Hexagonal, dependencies pointing inward. The crate performs no I/O, has no async
@@ -168,20 +152,14 @@ data.
 
 ## Testing
 
-- **`features/*.feature`** — 73 executable scenarios (Gherkin, via `cucumber`).
-  The specs *are* the behavioural test source.
-- **`tests/properties.rs`** — the invariants, including the one that matters:
-  minting never returns an ID the store already holds, for zero, one, or many
-  pre-existing IDs.
 - **`tests/conformance.rs`** — golden vectors freezing the wire format. A
   refactor that quietly changed the seed encoding or the digest truncation would
   keep every behavioural test green while silently orphaning every ID ever
   minted. These catch that.
-- **[`fixtures/vectors.json`](../../fixtures/vectors.json)** — 193 language-independent
-  vectors, run by `cargo test -p hashid-conformance`. Unlike the golden file
-  above, these are hand-authored from the specification rather than captured
-  from a run, so they can disagree with the implementation — and did, twice, the
-  first time the two met.
+- **`tests/properties.rs`** — the invariants, including the one that matters:
+  minting never returns an ID the store already holds, for zero, one, or many
+  pre-existing IDs.
+- **`tests/accessors.rs`** — `StoreError` and the value-object accessors.
 
 ```console
 $ cargo test
@@ -190,12 +168,7 @@ $ cargo test
 ### Mutation testing
 
 The suite is checked with [`cargo-mutants`](https://mutants.rs), which rewrites
-the source and asserts the tests notice. It is the only way to find out whether a
-test *constrains* behaviour or merely *executes* it — the first run caught 65% of
-mutants, and every hole it exposed was a real one (the child-path fragment rule,
-every `IdConfig` validation boundary, `is_valid_id`, `resolve_all`, the prefix
-budget's off-by-one). It also found dead code: an unreachable guard in
-`Prefix::abbreviated`, and a redundant one in the resolver.
+the source and asserts the tests notice.
 
 ```console
 $ cargo mutants
@@ -228,7 +201,6 @@ taken from the original. The API around it was rebuilt:
 | `issue_count` is an easily-forgotten positional | `population` defaults, and a wrong one costs lookups, not correctness |
 | `InvalidId { id }` for every grammar violation  | `MalformedReason` names the rule that broke                      |
 | Bad prefix silently becomes `"br"`              | `IdError::UnusablePrefix` — no inventing a namespace you didn't pick |
-| `resolve` and `resolve_fallible`, duplicated    | One fallible `resolve`, in [`hashid-resolve`](../hashid-resolve) |
 
 ## License
 

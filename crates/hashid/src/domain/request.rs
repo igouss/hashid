@@ -4,12 +4,6 @@ use chrono::{DateTime, Utc};
 
 use crate::error::{IdError, Result};
 
-/// An instant as nanoseconds since the Unix epoch, or `None` if it has no
-/// such representation.
-fn nanos_of(instant: DateTime<Utc>) -> Option<i64> {
-    instant.timestamp_nanos_opt()
-}
-
 /// The content an ID is derived from.
 ///
 /// IDs are content-addressed: the same `title`, `description`, `creator`,
@@ -66,7 +60,7 @@ impl<'a> Request<'a> {
     pub fn new(title: &'a str) -> Self {
         Self::from_nanos(
             title,
-            nanos_of(Utc::now()).unwrap_or_else(|| {
+            Utc::now().timestamp_nanos_opt().unwrap_or_else(|| {
                 unreachable!("the system clock is outside 1677-09-21 ..= 2262-04-11")
             }),
         )
@@ -104,9 +98,11 @@ impl<'a> Request<'a> {
     /// out-of-range instant, minting a single colliding ID for all of them.
     pub fn at(mut self, created_at: DateTime<Utc>) -> Result<Self> {
         self.created_at_nanos =
-            nanos_of(created_at).ok_or_else(|| IdError::TimestampOutOfRange {
-                timestamp: created_at.to_rfc3339(),
-            })?;
+            created_at
+                .timestamp_nanos_opt()
+                .ok_or_else(|| IdError::TimestampOutOfRange {
+                    timestamp: created_at.to_rfc3339(),
+                })?;
         Ok(self)
     }
 

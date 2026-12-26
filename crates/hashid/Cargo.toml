@@ -23,11 +23,6 @@ chrono.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-# Executable specs: cucumber parses `features/*.feature` and runs the step
-# definitions in `tests/cucumber.rs`, driven from one ordinary `#[tokio::test]`
-# (no `harness = false`) so `cargo nextest` can list and run it natively.
-cucumber = "0.21"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 proptest = "1.10"
 
 [lints.rust]

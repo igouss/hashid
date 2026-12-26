@@ -60,12 +60,6 @@
 //!
 //! # What is deliberately not here
 //!
-//! **Resolution** — turning a typed fragment like `8cd` back into
-//! `myproj-8cda` — lives in the `hashid-resolve` crate. It is a different job
-//! with a different shape: minting asks *is this taken?*, which any store
-//! answers with an indexed lookup, while resolution needs a search. Keeping
-//! them apart means a caller who only mints never meets the search.
-//!
 //! **Anything derivable from [`parse_id`] in a line.** [`Id`] carries
 //! [`prefix`](Id::prefix), [`hash`](Id::hash) and
 //! [`child_path`](Id::child_path), so an ID's depth, its root-ness, its parent
