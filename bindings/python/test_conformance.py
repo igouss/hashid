@@ -1,4 +1,4 @@
-"""Runs spec/vectors.json through the generated Python bindings.
+"""Runs fixtures/vectors.json through the generated Python bindings.
 
 Why this exists: the vector file's whole purpose is proving that two
 implementations agree, and until this ran it only ever ran against the Rust
@@ -188,5 +188,5 @@ class TestVectors(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    print(f"python {sys.version.split()[0]} against spec/vectors.json", file=sys.stderr)
+    print(f"python {sys.version.split()[0]} against fixtures/vectors.json", file=sys.stderr)
     unittest.main(verbosity=1)

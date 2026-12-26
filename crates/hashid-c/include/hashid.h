@@ -7,7 +7,7 @@
  * message. Unique enough to key a database on.
  *
  * The format itself is specified, language-independently, in
- * spec/hashid-spec.md, with conformance vectors in spec/vectors.json.
+ * spec/hashid-spec.md, with conformance vectors in fixtures/vectors.json.
  *
  * SPDX-License-Identifier: MIT OR Apache-2.0
  *
