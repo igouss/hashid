@@ -25,7 +25,7 @@ fn id(raw: &str) -> Id {
 fn find_matching_returns_nothing_when_no_hash_contains_the_fragment() {
     let known: Vec<Id> = ["br-abc123", "br-xyz789"].into_iter().map(id).collect();
 
-    assert!(find_matching(&known, "zzz").is_empty());
+    assert_eq!(find_matching(&known, "zzz"), Vec::<Id>::new());
 }
 
 #[test]
@@ -59,7 +59,7 @@ fn find_matching_treats_a_child_path_in_the_fragment_as_exact() {
     // The hash matches loosely, but the child path must match exactly: the
     // parent and the sibling are both excluded.
     assert_eq!(find_matching(&known, "4up6.4"), vec![id("br-64up6.4")]);
-    assert!(find_matching(&known, "4up6.9").is_empty());
+    assert_eq!(find_matching(&known, "4up6.9"), Vec::<Id>::new());
 
     // With no child path, the parent and both children all match.
     assert_eq!(find_matching(&known, "4up6").len(), 3);

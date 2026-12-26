@@ -488,7 +488,7 @@ fn id_hash_length(world: &mut IdWorld, expected: usize) {
 
 #[then(expr = "the id has a non-empty hash")]
 fn id_hash_non_empty(world: &mut IdWorld) {
-    assert!(!world.subject().hash().as_str().is_empty());
+    assert_ne!(world.subject().hash().as_str(), "");
 }
 
 #[then(expr = "the id's hash ends with {string}")]

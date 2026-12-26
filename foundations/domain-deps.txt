@@ -1,0 +1,4 @@
+# Allowed pure domain dependencies for crates/hashid (F4.2)
+chrono
+sha2
+thiserror

@@ -10,6 +10,10 @@ keywords = ["id", "uniffi", "ffi", "bindings", "base36"]
 categories = ["api-bindings", "data-structures"]
 readme = "README.md"
 
+[package.metadata.arch]
+role = "entry"
+ffi_adr = "D1"
+
 [lib]
 # `cdylib` is what the foreign bindings dlopen; `lib` is what the
 # `uniffi-bindgen` binary below links against to read the metadata.

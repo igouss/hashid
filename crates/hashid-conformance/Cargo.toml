@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[package.metadata.arch]
+role = "test"
+
 [dependencies]
 hashid.workspace = true
 # The runner drives the resolution vectors too.

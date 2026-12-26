@@ -24,22 +24,18 @@ use crate::domain::length::HashLength;
 /// the generator checks every candidate against the registry anyway. This
 /// function only decides how often that check has to do real work — it is not
 /// the thing that guarantees uniqueness.
-#[allow(
-    clippy::cast_precision_loss,
-    reason = "population is an approximate input to a probability estimate; f64 \
-              carries 2^53 exactly, far beyond any real dataset"
-)]
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    reason = "hash lengths are bounded by MAX_HASH_LEN (40), so the i32 cast for \
-              powi cannot truncate or wrap"
-)]
+fn usize_to_f64_lossless(value: usize) -> f64 {
+    let hi = u32::try_from(value.checked_shr(32).unwrap_or(0)).unwrap_or(u32::MAX);
+    let lo = u32::try_from(value & 0xffff_ffff).unwrap_or(u32::MAX);
+    f64::from(hi).mul_add(4_294_967_296.0, f64::from(lo))
+}
+
 pub(crate) fn optimal_length(config: &IdConfig, population: usize) -> HashLength {
-    let n: f64 = population as f64;
+    let n: f64 = usize_to_f64_lossless(population);
 
     for length in config.min_hash_length().get()..=config.max_hash_length().get() {
-        let space: f64 = 36_f64.powi(length as i32);
+        let exp = i32::from(u8::try_from(length).unwrap_or(u8::MAX));
+        let space: f64 = 36_f64.powi(exp);
         let collision_prob: f64 = 1.0 - (-n * n / (2.0 * space)).exp();
         if collision_prob < config.max_collision_prob() {
             return HashLength::clamped(length);

@@ -10,6 +10,11 @@ keywords = ["id", "resolve", "prefix", "abbreviation", "hashid"]
 categories = ["command-line-interface", "data-structures"]
 readme = "README.md"
 
+[package.metadata.arch]
+role = "app"
+context = "hashid"
+max_pub_items = 16
+
 [dependencies]
 hashid.workspace = true
 thiserror.workspace = true

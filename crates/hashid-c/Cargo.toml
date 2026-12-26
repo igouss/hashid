@@ -10,6 +10,10 @@ keywords = ["id", "ffi", "c-api", "bindings", "base36"]
 categories = ["api-bindings", "external-ffi-bindings"]
 readme = "README.md"
 
+[package.metadata.arch]
+role = "entry"
+ffi_adr = "D1"
+
 [lib]
 # `cdylib` for dlopen/LoadLibrary consumers (JNA, ctypes, N-API, P/Invoke);
 # `staticlib` for linking into a C binary; `lib` so Rust tests can call in.

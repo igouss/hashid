@@ -10,6 +10,12 @@ keywords = ["id", "identifier", "base36", "content-addressed", "short-id"]
 categories = ["data-structures", "algorithms"]
 readme = "README.md"
 
+[package.metadata.arch]
+role = "domain"
+context = "hashid"
+no_std = false
+max_pub_items = 28
+
 [dependencies]
 # Domain-only deps. No async runtime, no I/O, no storage engine — the crate
 # never touches the outside world; callers hand it a lookup closure.
