@@ -14,7 +14,6 @@ readme = "README.md"
 role = "domain"
 context = "hashid"
 no_std = false
-max_pub_items = 28
 
 [dependencies]
 # Domain-only deps. No async runtime, no I/O, no storage engine — the crate
