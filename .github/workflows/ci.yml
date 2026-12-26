@@ -20,4 +20,4 @@ jobs:
           components: clippy
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
-      - uses: igouss/arch-check@v0.3.0
+      - uses: igouss/arch-check@v0.4.0
