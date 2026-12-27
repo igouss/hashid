@@ -18,13 +18,9 @@ use hashid::{Id, Minter, Request};
 let mut known: HashSet<String> = HashSet::new();
 let minter = Minter::new("myproj").expect("a usable prefix");
 
-let request = Request::new("Ship the thing")
+let request = Request::from_nanos("Ship the thing", 1_783_686_896_789_012_345)
     .with_creator("iouri")
     .with_population(known.len());
-
-// `Request::at(DateTime)` pins the instant instead of taking now, and is
-// fallible: an instant outside 1677..=2262 has no nanosecond representation,
-// and hashing one as zero would mint a single colliding ID for all of them.
 
 // You bring the store. The crate asks it one question and never opens it.
 let id = minter

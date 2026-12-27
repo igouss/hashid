@@ -15,12 +15,12 @@ use crate::error::{IdError, Result};
 ///
 /// ```
 /// # use hashid::Request;
-/// let request: Request = Request::new("Fix the flaky test")
+/// let request: Request = Request::from_nanos("Fix the flaky test", 1_783_686_896_789_012_345)
 ///     .with_description("It fails on CI about one run in five.")
 ///     .with_creator("iouri")
 ///     .with_population(1_200);
 ///
-/// assert!(request.created_at_nanos() > 0);
+/// assert_eq!(request.created_at_nanos(), 1_783_686_896_789_012_345);
 /// ```
 #[derive(Debug, Clone, Copy)]
 pub struct Request<'a> {
@@ -43,36 +43,10 @@ pub struct Request<'a> {
 }
 
 impl<'a> Request<'a> {
-    /// A request for `title`, created now, against an unknown population.
-    ///
-    /// The two defaults are safe in different ways. `created_at` is *now*,
-    /// which is what a record being created wants; pass [`Request::at`] when
-    /// reproducing a known ID instead.
-    ///
-    /// `population` defaults to zero, which starts the hash at the shortest
-    /// length the config allows. That cannot mint a duplicate — every
-    /// candidate is still checked, and the ladder widens the hash as it
-    /// collides — it only costs extra lookups on a large dataset. Pass
-    /// [`Request::with_population`] to skip straight to the right width; an
-    /// estimate is entirely adequate, since being out by a factor of two moves
-    /// the length by at most one character.
-    #[must_use]
-    pub fn new(title: &'a str) -> Self {
-        Self::from_nanos(
-            title,
-            Utc::now().timestamp_nanos_opt().unwrap_or_else(|| {
-                unreachable!("the system clock is outside 1677-09-21 ..= 2262-04-11")
-            }),
-        )
-    }
-
     /// A request for `title` created at `created_at_nanos`, against an
     /// unknown population. Never reads the clock.
     ///
-    /// Total, because every `i64` is a representable instant. Use it where
-    /// the instant is already in hand — a boundary handing the number over,
-    /// a test, a replay — so no clock is consulted only to be overwritten.
-    /// [`Request::new`] is this constructor fed the system clock.
+    /// Total, because every `i64` is a representable instant.
     #[must_use]
     pub fn from_nanos(title: &'a str, created_at_nanos: i64) -> Self {
         Self {
@@ -84,18 +58,28 @@ impl<'a> Request<'a> {
         }
     }
 
-    /// Pin the creation instant, rather than taking now.
-    ///
-    /// The instant is hashed verbatim, so this is what makes an ID
-    /// reproducible: the same content at the same nanosecond mints the same
-    /// ID in every implementation.
+    /// A request for `title` created at `created_at`, against an unknown
+    /// population. Never reads the clock.
     ///
     /// # Errors
     ///
     /// [`IdError::TimestampOutOfRange`] when `created_at` has no nanosecond
-    /// representation — before 1677-09-21 or after 2262-04-11. Refused rather
-    /// than coerced: a silent fallback would hash one value for every
-    /// out-of-range instant, minting a single colliding ID for all of them.
+    /// representation — before 1677-09-21 or after 2262-04-11.
+    pub fn from_datetime(title: &'a str, created_at: DateTime<Utc>) -> Result<Self> {
+        let nanos = created_at
+            .timestamp_nanos_opt()
+            .ok_or_else(|| IdError::TimestampOutOfRange {
+                timestamp: created_at.to_rfc3339(),
+            })?;
+        Ok(Self::from_nanos(title, nanos))
+    }
+
+    /// Pin the creation instant on an existing request.
+    ///
+    /// # Errors
+    ///
+    /// [`IdError::TimestampOutOfRange`] when `created_at` has no nanosecond
+    /// representation — before 1677-09-21 or after 2262-04-11.
     pub fn at(mut self, created_at: DateTime<Utc>) -> Result<Self> {
         self.created_at_nanos =
             created_at

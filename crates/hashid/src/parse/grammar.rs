@@ -73,9 +73,10 @@ pub fn is_valid_id(raw: &str) -> bool {
 /// `Prefix::parse` and `Base36Hash::parse` report the fragment they were given;
 /// a caller who typed `bd-ABC` wants to see `bd-ABC`, not `ABC`.
 fn reanchor(err: IdError, raw: &str) -> IdError {
-    match err {
-        IdError::Malformed { reason, .. } => IdError::malformed(raw, reason),
-        other => other,
+    if let IdError::Malformed { reason, .. } = err {
+        IdError::malformed(raw, reason)
+    } else {
+        err
     }
 }
 

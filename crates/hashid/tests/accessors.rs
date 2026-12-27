@@ -159,7 +159,7 @@ fn from_nanos_accepts_the_extremes_of_i64() {
 fn an_instant_outside_the_nanosecond_range_is_refused() {
     let too_late: DateTime<Utc> = "2263-01-01T00:00:00Z".parse().unwrap();
 
-    let refused = Request::new("Ship it").at(too_late);
+    let refused = Request::from_datetime("Ship it", too_late);
 
     assert!(
         matches!(refused, Err(IdError::TimestampOutOfRange { .. })),
@@ -172,7 +172,7 @@ fn an_instant_before_the_nanosecond_range_is_refused() {
     let too_early: DateTime<Utc> = "1600-01-01T00:00:00Z".parse().unwrap();
 
     assert!(matches!(
-        Request::new("Ship it").at(too_early),
+        Request::from_datetime("Ship it", too_early),
         Err(IdError::TimestampOutOfRange { .. })
     ));
 }
@@ -182,15 +182,15 @@ fn a_refused_instant_does_not_reach_the_hash() {
     let a: DateTime<Utc> = "2263-01-01T00:00:00Z".parse().unwrap();
     let b: DateTime<Utc> = "2400-01-01T00:00:00Z".parse().unwrap();
 
-    assert!(Request::new("Ship it").at(a).is_err());
-    assert!(Request::new("Ship it").at(b).is_err());
+    assert!(Request::from_datetime("Ship it", a).is_err());
+    assert!(Request::from_datetime("Ship it", b).is_err());
 }
 
 #[test]
 fn nanoseconds_cross_verbatim_and_need_no_validation() {
-    let request: Request<'_> = Request::new("Ship it").at_nanos(i64::MIN);
+    let request: Request<'_> = Request::from_nanos("Ship it", 0).at_nanos(i64::MIN);
     assert_eq!(request.created_at_nanos(), i64::MIN);
 
-    let request: Request<'_> = Request::new("Ship it").at_nanos(i64::MAX);
+    let request: Request<'_> = Request::from_nanos("Ship it", 0).at_nanos(i64::MAX);
     assert_eq!(request.created_at_nanos(), i64::MAX);
 }

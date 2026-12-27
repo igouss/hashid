@@ -1,0 +1,14 @@
+max-struct-bools = 1
+max-fn-params-bools = 1
+
+disallowed-types = [
+    { path = "std::process::Command", reason = "Exercise the public API in-process instead of spawning subprocesses." },
+]
+
+disallowed-methods = [
+    { path = "std::time::SystemTime::now", reason = "hashid is a pure deterministic domain crate; callers pass instants explicitly." },
+    { path = "std::time::Instant::now", reason = "hashid is a pure deterministic domain crate; callers pass instants explicitly." },
+    { path = "chrono::Utc::now", allow-invalid = true, reason = "hashid is a pure deterministic domain crate; callers pass instants explicitly." },
+    { path = "chrono::Local::now", allow-invalid = true, reason = "hashid is a pure deterministic domain crate; callers pass instants explicitly." },
+    { path = "std::env::temp_dir", reason = "Keep tests pure and hermetic without temporary host directories." },
+]

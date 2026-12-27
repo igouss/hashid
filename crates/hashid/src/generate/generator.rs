@@ -28,7 +28,7 @@ const MAX_NONCE: u32 = 2_000;
 /// # use hashid::{Id, Minter, Request};
 /// let minter: Minter = Minter::new("proj")?;
 ///
-/// let id: Id = minter.mint(&Request::new("Ship it"), |_: &Id| Ok(false))?;
+/// let id: Id = minter.mint(&Request::from_nanos("Ship it", 1_783_686_896_789_012_345), |_: &Id| Ok(false))?;
 /// assert_eq!(id.prefix().as_str(), "proj");
 /// # Ok::<(), hashid::IdError>(())
 /// ```

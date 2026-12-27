@@ -13,11 +13,8 @@ readme = "README.md"
 [package.metadata.arch]
 role = "domain"
 context = "hashid"
-no_std = false
 
 [dependencies]
-# Domain-only deps. No async runtime, no I/O, no storage engine — the crate
-# never touches the outside world; callers hand it a lookup closure.
 sha2.workspace = true
 chrono.workspace = true
 thiserror.workspace = true
@@ -25,11 +22,5 @@ thiserror.workspace = true
 [dev-dependencies]
 proptest = "1.10"
 
-[lints.rust]
-unsafe_code = "forbid"
-missing_docs = "deny"
-
-[lints.clippy]
-pedantic = { level = "warn", priority = -1 }
-unwrap_used = "warn"
-expect_used = "warn"
+[lints]
+workspace = true

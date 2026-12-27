@@ -9,7 +9,7 @@
 //! # use hashid::{Id, Minter, Request};
 //! # let db: HashSet<String> = HashSet::new();
 //! let minter: Minter = Minter::new("myproj")?;
-//! let id: Id = minter.mint(&Request::new("Ship the thing"), |id: &Id| {
+//! let id: Id = minter.mint(&Request::from_nanos("Ship the thing", 1_783_686_896_789_012_345), |id: &Id| {
 //!     Ok(db.contains(&id.to_string()))
 //! })?;
 //! # Ok::<(), hashid::IdError>(())

@@ -28,7 +28,7 @@ use hashid::{Id, Minter, Request};
 let mut known: HashSet<String> = HashSet::new();
 let minter = Minter::new("myproj").expect("a usable prefix");
 
-let request = Request::new("Ship the thing")
+let request = Request::from_nanos("Ship the thing", 1_783_686_896_789_012_345)
     .with_creator("iouri")
     .with_population(known.len());
 

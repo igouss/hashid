@@ -45,8 +45,7 @@ fn generator_for(prefix: &str) -> Minter {
 /// `request(title)` at the frozen instant; population is irrelevant to the
 /// vectors below, which all pin the hash length explicitly.
 fn request(title: &str) -> Request<'_> {
-    Request::new(title)
-        .at(frozen_instant())
+    Request::from_datetime(title, frozen_instant())
         .expect("the frozen instant is representable")
 }
 

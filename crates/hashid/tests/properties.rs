@@ -61,7 +61,7 @@ proptest! {
     /// independently; nothing but a test forces them to agree on the grammar.
     #[test]
     fn every_minted_id_round_trips_through_the_parser(title in "\\PC{0,200}") {
-        let request: Request<'_> = Request::new(&title).at(instant()).expect("the scenario instant is representable");
+        let request: Request<'_> = Request::from_datetime(&title, instant()).expect("the scenario instant is representable");
         let minted: Id = generator("br").mint(&request, nothing_taken).unwrap();
 
         let reparsed: Id = Id::parse(&minted.to_string()).expect("a minted id must parse");
@@ -76,7 +76,7 @@ proptest! {
         creator in proptest::option::of("[a-z]{3,10}"),
     ) {
         let build = || -> Request<'_> {
-            let mut request: Request<'_> = Request::new(&title).at(instant()).expect("the scenario instant is representable");
+            let mut request: Request<'_> = Request::from_datetime(&title, instant()).expect("the scenario instant is representable");
             request.description = description.as_deref();
             request.creator = creator.as_deref();
             request
@@ -98,7 +98,7 @@ proptest! {
         let generator: Minter = Minter::with_config(
             IdConfig::new(Prefix::normalize(&prefix).unwrap())
         );
-        let request: Request<'_> = Request::new(&title).at(instant()).expect("the scenario instant is representable");
+        let request: Request<'_> = Request::from_datetime(&title, instant()).expect("the scenario instant is representable");
 
         let minted: Id = generator.mint(&request, nothing_taken).unwrap();
 
@@ -150,7 +150,7 @@ proptest! {
         prop_assume!(first != second);
 
         let seed_of = |content: (&str, &str)| -> String {
-            let mut request: Request<'_> = Request::new(content.0).at(instant()).expect("the scenario instant is representable");
+            let mut request: Request<'_> = Request::from_datetime(content.0, instant()).expect("the scenario instant is representable");
             request.description = Some(content.1);
             seed(&request, 0)
         };
@@ -305,7 +305,7 @@ proptest! {
         let mut minted: HashSet<Id> = HashSet::new();
 
         titles.iter().try_for_each(|title: &String| -> Result<(), TestCaseError> {
-            let request: Request<'_> = Request::new(title).at(instant()).expect("the scenario instant is representable")
+            let request: Request<'_> = Request::from_datetime(title, instant()).expect("the scenario instant is representable")
                 .with_population(known.len());
             let id: Id = generator
                 .mint(&request, |id: &Id| Ok(known.contains(id)))

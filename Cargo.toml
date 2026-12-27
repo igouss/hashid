@@ -17,6 +17,24 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/igouss/hashid"
 
 [workspace.dependencies]
-chrono = { version = "0.4.43", default-features = false, features = ["std", "clock"] }
+chrono = { version = "0.4.43", default-features = false, features = ["std"] }
 sha2 = "0.11.0"
 thiserror = "2.0.18"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+wildcard_enum_match_arm = "deny"
+match_wildcard_for_single_variants = "deny"
+struct_excessive_bools = "deny"
+fn_params_excessive_bools = "deny"
+bool_to_int_with_if = "deny"
+allow_attributes_without_reason = "deny"
+disallowed_types = "deny"
+disallowed_methods = "deny"
+disallowed_macros = "deny"
